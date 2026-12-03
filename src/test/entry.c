@@ -43,8 +43,8 @@ void setup_gpio(){
   SET_BIT(GPIOA->ODR, 0);
   SET_BIT(GPIOA->ODR, 1);
   SET_BIT(GPIOC->ODR, 13);
-  CLEAR_BIT(GPIOB->ODR, 5);
-  CLEAR_BIT(GPIOB->ODR, 6);
+  SET_BIT(GPIOB->ODR, 5);
+  SET_BIT(GPIOB->ODR, 6);
   
 
   // Configuring the AFIO for Interrupts
@@ -99,6 +99,7 @@ void main(){
   setup_gpio();
 
   start_condition();
+  data_send(0x53);
 
   while(1){
     GPIOA->ODR ^= (1UL);
