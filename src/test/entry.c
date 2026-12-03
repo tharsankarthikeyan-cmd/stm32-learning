@@ -2,14 +2,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include "stm32f103xb.h"
-
-
-void delay(uint32_t delay_val){
-  volatile uint32_t i = 0;
-  while(i <= delay_val){
-    i++;
-  }
-}
+#include "timing.h"
 
 void int_handler(){
   CLEAR_BIT(GPIOC->ODR , 13);
