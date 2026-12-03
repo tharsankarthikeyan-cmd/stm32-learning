@@ -21,26 +21,37 @@ void setup_gpio(){
   volatile uint32_t* nvic_iser = (volatile uint32_t*)0xE000E100;
   volatile uint8_t* nvic_ipr1 = (volatile uint8_t*)0xE000E400;
 
-  // Turn on the Clock for the Port A and Port C
+  // Turn on the Clock for the Port A, B and C
   SET_BIT(RCC_REGS->APB2ENR, 2);
   SET_BIT(RCC_REGS->APB2ENR, 4);
+  SET_BIT(RCC_REGS->APB2ENR, 3);
 
-  // Clear the Configuration for the GPIOA Port 0 and Port 1 amd GPIOC Port 13
+  // Clear the Configuration for the GPIOA Port 0 and Port 1 amd GPIOC Port 13 and GPIOB Port 5
   GPIOA->CRL &= ~(0xF);
   GPIOA->CRL &= ~(0xF << 4);
   GPIOC->CRH &= ~(0xF << 20);
+  GPIOB->CRL &= ~(0xF << 20);
+  GPIOB->CRL &= ~(0xF << 24);
 
   // Set the Configuration for the GPIOA Port 0 to 0001: Output Mode, 10MHz Max and Push-Pull Mode
   // Set the Configuration for the GPIOA Port 1 to 1000: Input Mode, Push-Pull 
   // Set the Configuration for the GPIOC Port 13 to 0001: Output Mode, 10MHz Max and Push-Pull Mode
+  // Set the Configuration for the GPIOB Port 5 to 0101: Output Mode, Open Drain, 10MHz Max Speed
   SET_BIT(GPIOA->CRL, 0);
   SET_BIT(GPIOA->CRL, 7);
   SET_BIT(GPIOC->CRH, 20);
+  SET_BIT(GPIOB->CRL, 20);
+  SET_BIT(GPIOB->CRL, 22);
+  SET_BIT(GPIOB->CRL, 24);
+  SET_BIT(GPIOB->CRL, 26);
 
   // Write to the GPIOA ODR Register to set the default state of the setup of input or output. High for Now.
   SET_BIT(GPIOA->ODR, 0);
   SET_BIT(GPIOA->ODR, 1);
   SET_BIT(GPIOC->ODR, 13);
+  CLEAR_BIT(GPIOB->ODR, 5);
+  CLEAR_BIT(GPIOB->ODR, 6);
+  
 
   // Configuring the AFIO for Interrupts
   // Enabling the AFIO Clock
@@ -95,6 +106,8 @@ void main(){
 
   while(1){
     GPIOA->ODR ^= (1UL);
+    GPIOB->ODR ^= (1UL << 5);
+    GPIOB->ODR ^= (1UL << 6);
     delay(1000000);
   }
 }

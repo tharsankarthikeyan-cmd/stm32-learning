@@ -11,6 +11,7 @@
 #define RCC_REGS ((RCC_TypeDef*)0x40021000)
 #define GPIOA ((GPIO_TypeDef*)0x40010800)
 #define GPIOC ((GPIO_TypeDef*)0x40011000)
+#define GPIOB ((GPIO_TypeDef*)0x40010C00)
 #define AFIO ((AFIO_TypeDef*)0x40010000)
 #define EXTI ((EXTI_TypeDef*)0x40010400)
 
