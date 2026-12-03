@@ -98,8 +98,15 @@ void main(){
 
   setup_gpio();
 
+  flush_i2c();
   start_condition();
-  data_send(0x53);
+  data_send(0x78);
+  data_send(0x00);
+  data_send(0x8D);
+  data_send(0x14);
+  data_send(0xAF);
+  data_send(0xA5);
+  stop_condition();
 
   while(1){
     GPIOA->ODR ^= (1UL);
