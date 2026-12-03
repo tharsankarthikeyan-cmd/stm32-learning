@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include "stm32f103xb.h"
 #include "timing.h"
+#include "i2c_driver.h"
 
 void int_handler(){
   CLEAR_BIT(GPIOC->ODR , 13);
@@ -97,10 +98,10 @@ void main(){
 
   setup_gpio();
 
+  start_condition();
+
   while(1){
     GPIOA->ODR ^= (1UL);
-    GPIOB->ODR ^= (1UL << 5);
-    GPIOB->ODR ^= (1UL << 6);
     delay(1000000);
   }
 }
