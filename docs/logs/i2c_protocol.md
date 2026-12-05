@@ -55,7 +55,7 @@ There are several case which this protocol can be designed to receiver or send d
 - This stage is very crucial to evaluate whether a Peripheral is ready to accept data or whether a peripheral has accepted the data.
 - Without the ACK Stage, We won't know for sure whether the Peripheral is working or not.
 
-- Stage 1: After the Data Send Stage the SCL is HIGH, pull the SCL LOW
+- Stage 1: After the Data Send Stage the SCL is HIGH, pull the SCL LOW (Ensure SCL is LOW)
 - Stage 2: Let the SDA Line go HIGH (This is again Crucial in Order Due to the NOTE and The Significance of Start and Stop Conditions, Also Letting the SDA Line Go HIGH doesn't necessarily mean that it goes HIGH, it just means that the Master has now given control to the Slave for ACK, During SCL Low Period in Stage 1 itself the Slave pulled the line low, We just have to let go of the line to check if whether The master is the one holding the line low or the Slave Actually held the Line low and ACK'ed the Transmission).. Add a delay here
 - Stage 3: Let the SCL Go HIGH and then Read the SDA Line is pulled low by the Slave in order to ACK the Transmission.
 - Stage 4: Read the SDA to check the ACK or NACK, while the SCL is HIGH
@@ -65,3 +65,31 @@ There are several case which this protocol can be designed to receiver or send d
 - Stage 1: Pull the SCL LOW, and then Pull the SDA Line LOW.
 - Stage 2: After a delay Let go of the SCL Line HIGH
 - Stage 3: Finally Let go of the SDA Line HIGH, In order to create a STOP Condition
+
+### Repeated Start
+- After the Ninth ACK Clock Pulse If we wanna start again but this time with a different direction of data tranfer we have to begin the transfer again, hence we have to perform a repeated start to make sure that the Lines are not lost to other peripherals
+
+- Stage 1: Ensure SCL is Low
+- Stage 2: Let SDA go HIGH
+- Stage 3: Let SCL go HIGH
+- Stage 4: Pull SDA Low to have Start Condition
+- Stage 5: Pull SCL Low to have the complete Start condition
+
+### Data Receive
+- Data Receive Functions similar to data send, But this time the SDA line is controlled by Slave
+- Stage 1: Ensure SCL is LOW
+- Stage 2: Ensure SDA is Let go HIGH
+- Stage 3: Delay for a bit for the SDA Line to Settle with the data from the Slave
+- Stage 4: Clock SCL High and then read the data from the SDA
+- Stage 5: Repeat the stages for 8 time for the entire data frame.
+
+- NACK after the data receive is required
+- Stage 1: Ensure the SCL line is low
+- Stage 2: Let the SDA Line go high for NACK Conditions
+- Stage 3: Clock the SCL High for the Slave to receive the NACK
+- Stage 4: Delay, Bring the SCL Low
+- Stage 5: Apply Stop Conditions to stop receiving data.
+
+
+
+END OF ARTICLE
