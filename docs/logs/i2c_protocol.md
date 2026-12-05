@@ -46,7 +46,7 @@ There are several case which this protocol can be designed to receiver or send d
 - During this phase we must send both the 7 bit address and the R/W write.
 - The General Algorithms works like this for a simple Data Send
 
-- Stage 1: Pull the SCL Line LOW, In order for us to put data on the SDA Line (Read the Above NOTE)
+- Stage 1: Ensure if the SCL is LOW from the Previous Transaction (If not make SCL go LOW), In order for us to put data on the SDA Line (Read the Above NOTE)
 - Stage 2: Put the Data Bit on the SDA Line, then delay for a short time so that the SDA Line can settle
 - Stage 3: Let go of the SCL Line which make it go HIGH, This creates a rising edge during which the Slave Latches the data.
 - Repeat This Same Process Until the Entire 8 bit frame including the R/W bit is send
@@ -55,7 +55,7 @@ There are several case which this protocol can be designed to receiver or send d
 - This stage is very crucial to evaluate whether a Peripheral is ready to accept data or whether a peripheral has accepted the data.
 - Without the ACK Stage, We won't know for sure whether the Peripheral is working or not.
 
-- Stage 1: After the Data Send Stage the SCL is HIGH, pull the SCL LOW.
+- Stage 1: After the Data Send Stage the SCL is HIGH, pull the SCL LOW
 - Stage 2: Let the SDA Line go HIGH (This is again Crucial in Order Due to the NOTE and The Significance of Start and Stop Conditions, Also Letting the SDA Line Go HIGH doesn't necessarily mean that it goes HIGH, it just means that the Master has now given control to the Slave for ACK, During SCL Low Period in Stage 1 itself the Slave pulled the line low, We just have to let go of the line to check if whether The master is the one holding the line low or the Slave Actually held the Line low and ACK'ed the Transmission).. Add a delay here
 - Stage 3: Let the SCL Go HIGH and then Read the SDA Line is pulled low by the Slave in order to ACK the Transmission.
 - Stage 4: Read the SDA to check the ACK or NACK, while the SCL is HIGH

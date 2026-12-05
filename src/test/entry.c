@@ -100,13 +100,23 @@ void main(){
 
   flush_i2c();
   start_condition();
-  data_send(0x78);
-  data_send(0x00);
-  data_send(0x8D);
-  data_send(0x14);
-  data_send(0xAF);
-  data_send(0xA5);
-  stop_condition();
+  data_send(0xD0);
+  delay(100000);
+  GPIOC->ODR ^= (1UL << 13);
+  data_send(0x75);
+  delay(100000);
+  GPIOC->ODR ^= (1UL << 13);
+  repeated_start();
+  data_send(0xD1);
+  delay(100000);
+  GPIOC->ODR ^= (1UL << 13);
+  data_receive();
+  // data_send(0x00);
+  // data_send(0x8D);
+  // data_send(0x14);
+  // data_send(0xAF);
+  // data_send(0xA5);
+  // stop_condition();
 
   while(1){
     GPIOA->ODR ^= (1UL);
