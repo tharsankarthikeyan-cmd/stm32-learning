@@ -111,6 +111,7 @@ void main(){
   delay(100000);
   GPIOC->ODR ^= (1UL << 13);
   data_receive();
+  stop_condition();
   // data_send(0x00);
   // data_send(0x8D);
   // data_send(0x14);

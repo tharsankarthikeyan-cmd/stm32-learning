@@ -21,7 +21,11 @@ void start_condition(void){
 }
 
 void stop_condition(){
-  SET_BIT(GPIOC->ODR, 6);
+  CLEAR_BIT(GPIOB->ODR, 5); // Ensure that the Clock is Low
+  CLEAR_BIT(GPIOB->ODR, 6); // Bring the SDA Low
+  SET_BIT(GPIOB->ODR, 5); // Clock the SCL HIGH
+  delay(100000);
+  SET_BIT(GPIOB->ODR, 6); // Let the SDA Go high during SCL High
 }
 
 void data_send(uint8_t frame){
@@ -75,4 +79,8 @@ void data_receive(void){
   if (data_frame == 0x70){
     CLEAR_BIT(GPIOC->ODR, 13);
   }
+  CLEAR_BIT(GPIOB->ODR, 5); // Ensure that SCL is LOW
+  SET_BIT(GPIOB->ODR, 6); // Make the NACK on SDA
+  delay(100000);
+  SET_BIT(GPIOB->ODR, 5); // Let the SCL go High and Clock it, The slave registers the NACK
 }
