@@ -20,17 +20,24 @@ void setup_gpio(){
   SET_BIT(RCC_REGS->APB2ENR, 4);
   SET_BIT(RCC_REGS->APB2ENR, 3);
 
-  // Clear the Configuration for the GPIOA Port 0 and Port 1 amd GPIOC Port 13 and GPIOB Port 5
-  GPIOA->CRL &= ~(0xF);
-  GPIOA->CRL &= ~(0xF << 4);
-  GPIOC->CRH &= ~(0xF << 20);
-  GPIOB->CRL &= ~(0xF << 20);
-  GPIOB->CRL &= ~(0xF << 24);
+  // Clear the Configuration for the GPIOA Port 0 and Port 1 and GPIOC Port 13 and GPIOB Port 5
+  GPIOA->CRL &= ~(0xF); // GPIOA Port 0
+  GPIOA->CRL &= ~(0xF << 4); // GPIOA Port 1 
+  GPIOC->CRH &= ~(0xF << 20); // GPIOC Port 13
+  GPIOB->CRL &= ~(0xF << 20); // GPIOB Port 5
+  GPIOB->CRL &= ~(0xF << 24); // GPIOB Port 6
+  // Ports for SPI Protocol
+  // MOSI: Port B15
+  // MISO: Port B14
+  // CLK: Port B13
+  // CS: Port B12
+  GPIOB->CRH &= ~(0xFFFF << 16); // Clear for all the ports 15,14,13,12
 
   // Set the Configuration for the GPIOA Port 0 to 0001: Output Mode, 10MHz Max and Push-Pull Mode
   // Set the Configuration for the GPIOA Port 1 to 1000: Input Mode, Push-Pull 
   // Set the Configuration for the GPIOC Port 13 to 0001: Output Mode, 10MHz Max and Push-Pull Mode
   // Set the Configuration for the GPIOB Port 5 to 0101: Output Mode, Open Drain, 10MHz Max Speed
+  // Set the Configuration for the GPIOB Port 15,14,13,12 to 0001: Output Mode, Push-Pull, 10MHz Max Speed
   SET_BIT(GPIOA->CRL, 0);
   SET_BIT(GPIOA->CRL, 7);
   SET_BIT(GPIOC->CRH, 20);
@@ -39,12 +46,23 @@ void setup_gpio(){
   SET_BIT(GPIOB->CRL, 24);
   SET_BIT(GPIOB->CRL, 26);
 
+  // SPI: MOSI, MISO, CLK, CS
+  SET_BIT(GPIOB->CRH, 16);
+  SET_BIT(GPIOB->CRH, 20);
+  SET_BIT(GPIOB->CRH, 24);
+  SET_BIT(GPIOB->CRH, 28);
+
+
   // Write to the GPIOA ODR Register to set the default state of the setup of input or output. High for Now.
   SET_BIT(GPIOA->ODR, 0);
   SET_BIT(GPIOA->ODR, 1);
   SET_BIT(GPIOC->ODR, 13);
   SET_BIT(GPIOB->ODR, 5);
   SET_BIT(GPIOB->ODR, 6);
+  SET_BIT(GPIOB->ODR, 15);
+  SET_BIT(GPIOB->ODR, 14);
+  SET_BIT(GPIOB->ODR, 13);
+  SET_BIT(GPIOB->ODR, 12);
   
 
   // Configuring the AFIO for Interrupts
@@ -98,8 +116,11 @@ void main(){
 
   setup_gpio();
 
+  // Common for Both
   flush_i2c();
   start_condition();
+
+  // For The IMU
   data_send(0xD0);
   delay(100000);
   GPIOC->ODR ^= (1UL << 13);
@@ -112,6 +133,9 @@ void main(){
   GPIOC->ODR ^= (1UL << 13);
   data_receive();
   stop_condition();
+  
+  // For the SSD1306 Display
+  // data_send(0x78);
   // data_send(0x00);
   // data_send(0x8D);
   // data_send(0x14);
@@ -121,6 +145,10 @@ void main(){
 
   while(1){
     GPIOA->ODR ^= (1UL);
+    GPIOB->ODR ^= (1UL << 15);
+    GPIOB->ODR ^= (1UL << 14);
+    GPIOB->ODR ^= (1UL << 13);
+    GPIOB->ODR ^= (1UL << 12);
     delay(1000000);
   }
 }
