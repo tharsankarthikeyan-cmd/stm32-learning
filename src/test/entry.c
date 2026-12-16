@@ -4,6 +4,7 @@
 #include "stm32f103xb.h"
 #include "timing.h"
 #include "i2c_driver.h"
+#include "spi_driver.h"
 
 void int_handler(){
   CLEAR_BIT(GPIOC->ODR , 13);
@@ -48,7 +49,7 @@ void setup_gpio(){
 
   // SPI: MOSI, MISO, CLK, CS
   SET_BIT(GPIOB->CRH, 16);
-  SET_BIT(GPIOB->CRH, 20);
+  //SET_BIT(GPIOB->CRH, 20); Default is Input Floating, Hence no Chance Required.
   SET_BIT(GPIOB->CRH, 24);
   SET_BIT(GPIOB->CRH, 28);
 
