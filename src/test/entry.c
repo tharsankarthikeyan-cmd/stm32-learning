@@ -49,7 +49,7 @@ void setup_gpio(){
 
   // SPI: MOSI, MISO, CLK, CS
   SET_BIT(GPIOA->CRH, 8);
-  SET_BIT(GPIOA->CRH, 15); // Input Line Back to Reset Value
+  SET_BIT(GPIOA->CRH, 14); // Input Line Back to Reset Value
   SET_BIT(GPIOA->CRH, 16);
   SET_BIT(GPIOA->CRH, 4);
 
@@ -158,24 +158,24 @@ void main(){
   // stop_condition();
   
   chip_select();
-  spi_data_send(0x9F); 
-  uint8_t jack = spi_data_receive();
-  uint8_t bob = spi_data_receive();
-  uint8_t dude = spi_data_receive();
-  if(jack == 0xEF){
+  spi_data_send(0x9F);
+  uint8_t ben = spi_data_receive();
+  uint8_t swe = spi_data_receive();
+  uint8_t puri = spi_data_receive();
+  if(ben == 0xEF){
     GPIOC->ODR ^= (1UL << 13);
+    delay(1000000);
   }
-  if(bob == 0x40){
+  if(swe == 0x40){
     GPIOC->ODR ^= (1UL << 13);
+    delay(1000000);
   }
-  if(jack == 0x17){
+  if(puri == 0x17){
     GPIOC->ODR ^= (1UL << 13);
+    delay(1000000);
   }
-
-
 
   while(1){
-    GPIOC->ODR ^= (1UL << 13);
     GPIOA->ODR ^= (1UL);
     // GPIOA->ODR ^= (1UL << 12);
     // GPIOA->ODR ^= (1UL << 11);

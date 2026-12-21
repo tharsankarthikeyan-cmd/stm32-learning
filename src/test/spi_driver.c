@@ -31,12 +31,6 @@ uint8_t spi_data_receive(void){
     CLEAR_BIT(GPIOA->ODR, 10);
     delay(100000);
     SET_BIT(GPIOA->ODR, 10);
-    if(GET_BIT(GPIOA->IDR, 11)){
-      SET_BIT(GPIOC->ODR, 13);
-    }
-    else{
-      CLEAR_BIT(GPIOC->ODR, 13);
-    }
     data_buf = (data_buf << 1) | (GET_BIT(GPIOA->IDR, 11));
     delay(100000);
   }
