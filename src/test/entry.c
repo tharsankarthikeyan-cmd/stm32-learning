@@ -49,7 +49,7 @@ void setup_gpio(){
 
   // SPI: MOSI, MISO, CLK, CS
   SET_BIT(GPIOA->CRH, 8);
-  SET_BIT(GPIOA->CRH, 12);
+  SET_BIT(GPIOA->CRH, 15); // Input Line Back to Reset Value
   SET_BIT(GPIOA->CRH, 16);
   SET_BIT(GPIOA->CRH, 4);
 
@@ -61,8 +61,8 @@ void setup_gpio(){
   SET_BIT(GPIOB->ODR, 6);
   // SPI
   SET_BIT(GPIOA->ODR, 12); // MOSI LINE HIGH INITIALLY
-  SET_BIT(GPIOA->ODR, 11); // MISO LINE: UNCONFIGURED
-  SET_BIT(GPIOA->ODR, 10); // CLK: HIGH INITIALLY
+  //SET_BIT(GPIOA->ODR, 11); // MISO LINE: UNCONFIGURED
+  CLEAR_BIT(GPIOA->ODR, 10); // CLK: HIGH INITIALLY
   SET_BIT(GPIOA->ODR, 9); // /CS HIGH INITIALLY
   
 
@@ -120,6 +120,17 @@ void main(){
   // Common for Both
   flush_i2c();
   start_condition();
+  // data_send(0x81); // Device Address with Write;
+  // delay(100000);
+  // stop_condition();
+  // delay(100000);
+  // data_send(0x02); // Register Address for Bus Voltage
+  // delay(100000);
+  // repeated_start();
+  // delay(100000);
+  // data_send(0x81);
+  // delay(100000);
+  // data_receive();
 
 
 
@@ -145,15 +156,31 @@ void main(){
   // data_send(0xAF);
   // data_send(0xA5);
   // stop_condition();
+  
+  chip_select();
+  spi_data_send(0x9F); 
+  uint8_t jack = spi_data_receive();
+  uint8_t bob = spi_data_receive();
+  uint8_t dude = spi_data_receive();
+  if(jack == 0xEF){
+    GPIOC->ODR ^= (1UL << 13);
+  }
+  if(bob == 0x40){
+    GPIOC->ODR ^= (1UL << 13);
+  }
+  if(jack == 0x17){
+    GPIOC->ODR ^= (1UL << 13);
+  }
 
-  // spi_data_send(0x9F);
+
 
   while(1){
+    GPIOC->ODR ^= (1UL << 13);
     GPIOA->ODR ^= (1UL);
-    GPIOA->ODR ^= (1UL << 12);
-    GPIOA->ODR ^= (1UL << 11);
-    GPIOA->ODR ^= (1UL << 10);
-    GPIOA->ODR ^= (1UL << 9);
+    // GPIOA->ODR ^= (1UL << 12);
+    // GPIOA->ODR ^= (1UL << 11);
+    // GPIOA->ODR ^= (1UL << 10);
+    // GPIOA->ODR ^= (1UL << 9);
 
     delay(1000000);
   }

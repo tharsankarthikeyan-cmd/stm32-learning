@@ -5,28 +5,40 @@
 #include "stm32f103xb.h"
 
 void chip_select(void){
-  CLEAR_BIT(GPIOB->ODR, 12); // Pulling the /CS low for Selecting the Chip
+  CLEAR_BIT(GPIOA->ODR, 9); // Pulling the /CS low for Selecting the Chip
 }
 
 void spi_data_send(uint8_t data){
   // Default the MISO
-  // Test 1: Oscillate the Clock
   for(uint8_t i = 0; i < 8; i++){
-    SET_BIT(GPIOB->ODR, 13);
+    CLEAR_BIT(GPIOA->ODR, 10);
     delay(100000);
-    CLEAR_BIT(GPIOB->ODR, 13);
+    if((data >> (7-i)) & 0x1){
+      SET_BIT(GPIOA->ODR, 12);
+    }
+    else{
+      CLEAR_BIT(GPIOA->ODR, 12);
+    }
+    SET_BIT(GPIOA->ODR, 10);
     delay(100000);
   }
-  // for(uint8_t i = 0; i < 8; i++){
-  //   if((data >> (7-i)) & 0x1UL == 0x1UL){
-  //     SET_BIT(GPIOB->ODR, 15);
-  //   }
-  //   else{
-  //     CLEAR_BIT(GPIOB->ODR, 15);
-  //   }
-  // }
-  // SET_BIT(GPIOB->ODR, 13);
-  // delay(100000);
-  // CLEAR_BIT(GPIOB->ODR, 13);
 }
 
+uint8_t spi_data_receive(void){
+  uint8_t data_buf;
+  CLEAR_BIT(GPIOA->ODR, 12);
+  for(uint8_t i = 0; i < 8; i++){
+    CLEAR_BIT(GPIOA->ODR, 10);
+    delay(100000);
+    SET_BIT(GPIOA->ODR, 10);
+    if(GET_BIT(GPIOA->IDR, 11)){
+      SET_BIT(GPIOC->ODR, 13);
+    }
+    else{
+      CLEAR_BIT(GPIOC->ODR, 13);
+    }
+    data_buf = (data_buf << 1) | (GET_BIT(GPIOA->IDR, 11));
+    delay(100000);
+  }
+  return data_buf;
+}
